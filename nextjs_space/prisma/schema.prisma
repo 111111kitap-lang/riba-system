@@ -1,0 +1,108 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/riba_system/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+// Students (Öğrenciler)
+model Student {
+  id            String   @id @default(cuid())
+  schoolNumber  Int      @unique // Okul No
+  fullName      String   // Ad Soyadı
+  gender        String   // Kız / Erkek
+  className     String   // 9-A, 9-B, 10-G, etc.
+  classGrade    Int      // 9 or 10
+  classLetter   String   // A, B, C, etc.
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  responses     Response[]
+
+  @@index([className])
+}
+
+// Teachers (Öğretmenler)
+model Teacher {
+  id            String   @id @default(cuid())
+  fullName      String   @unique // Ad Soyadı
+  subject       String   // Branş (Math, Turkish, etc.)
+  role          String   // Müdür, Müdür Yardımcısı, Öğretmen, Rehberlik
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  responses     Response[]
+
+  @@index([fullName])
+}
+
+// Parents (Veliler)
+model Parent {
+  id            String   @id @default(cuid())
+  fullName      String
+  childSchoolNumber Int
+  childClassName    String   // Çocuğun sınıfı
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  responses     Response[]
+
+  @@index([childSchoolNumber, childClassName])
+}
+
+// Survey Responses
+model Response {
+  id            String   @id @default(cuid())
+  
+  // User identification - one and only one of these will be filled
+  studentId     String?
+  teacherId     String?
+  parentId      String?
+  
+  // Form metadata
+  formType      String   // "student" | "teacher" | "parent"
+  answers       Json     // { "1": "A", "2": "B", ... } - only one answer per item
+  
+  // Validation
+  isValid       Boolean  @default(true) // false if duplicate selections found
+  errorMessage  String?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  submittedAt   DateTime?
+
+  // Relations
+  student       Student? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacher       Teacher? @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  parent        Parent?  @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, formType])
+  @@unique([teacherId, formType])
+  @@unique([parentId, formType])
+  @@index([formType])
+  @@index([isValid])
+}
+
+// Form items metadata (madde bilgileri)
+model FormItem {
+  id            String   @id @default(cuid())
+  itemNumber    Int      // 1-20 for student, 1-19 for teacher/parent
+  formType      String   // "student" | "teacher" | "parent"
+  textA         String   // A seçeneği
+  textB         String   // B seçeneği
+  guidanceGoal  String   // Rehberlik Hedefi (Atılganlık, etc.)
+  guidanceNum   Int      // 1-20 for guidance goals
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([formType, itemNumber])
+  @@index([guidanceGoal])
+}
