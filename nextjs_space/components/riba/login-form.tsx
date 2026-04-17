@@ -1,120 +1,186 @@
 'use client';
 
-import { useState } from 'react';
-import { prisma } from '@/lib/prisma';
-import { ChevronRight, AlertCircle, Users, User, BookOpen } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Lock, Users, BookOpen, AlertCircle, Loader2, ChevronRight } from 'lucide-react';
 
 interface LoginFormProps {
   onLoginSuccess: (userData: any) => void;
+  preSelectedRole?: 'student' | 'teacher' | 'parent';
+  isLoading?: boolean;
 }
 
-export function LoginForm({ onLoginSuccess }: LoginFormProps) {
-  const [selectedRole, setSelectedRole] = useState<'student' | 'teacher' | 'parent' | null>(null);
+interface Student {
+  id: string;
+  schoolNumber: string;
+  fullName: string;
+  className: string;
+}
+
+interface Teacher {
+  id: string;
+  fullName: string;
+}
+
+export default function LoginForm({
+  onLoginSuccess,
+  preSelectedRole,
+  isLoading = false,
+}: LoginFormProps) {
+  const [selectedRole, setSelectedRole] = useState<'student' | 'teacher' | 'parent' | null>(
+    preSelectedRole || null
+  );
+  const [students, setStudents] = useState<Student[]>([]);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [selectedClass, setSelectedClass] = useState('');
+  const [filteredStudents, setFilteredStudents] = useState<Student[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [parentChildNo, setParentChildNo] = useState('');
+  const [parentChildClass, setParentChildClass] = useState('');
+  const [parentName, setParentName] = useState('');
+  const [teacherSearch, setTeacherSearch] = useState('');
+  const [filteredTeachers, setFilteredTeachers] = useState<Teacher[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [students, setStudents] = useState<any[]>([]);
-  const [teachers, setTeachers] = useState<any[]>([]);
-  const [selectedClass, setSelectedClass] = useState('');
-  const [filteredStudents, setFilteredStudents] = useState<any[]>([]);
-  const [studentSearch, setStudentSearch] = useState('');
-  const [teacherSearch, setTeacherSearch] = useState('');
-  const [childSchoolNumber, setChildSchoolNumber] = useState('');
-  const [childClassName, setChildClassName] = useState('');
+  const CLASSES_LIST = [
+    '9-A', '9-B', '9-C', '9-D', '9-E', '9-F', '9-G', '9-H',
+    '10-A', '10-B', '10-C', '10-D', '10-E', '10-F', '10-G',
+  ];
 
-  // Fetch data on role selection
-  const handleRoleSelect = async (role: 'student' | 'teacher' | 'parent') => {
-    setSelectedRole(role);
-    setError('');
-    setLoading(true);
-
-    try {
-      if (role === 'student') {
-        const res = await fetch('/api/students');
-        const data = await res.json();
-        setStudents(data);
-      } else if (role === 'teacher') {
-        const res = await fetch('/api/teachers');
-        const data = await res.json();
-        setTeachers(data);
-      }
-    } catch (err) {
-      setError('Veri yüklenirken hata oluştu');
-      console.error(err);
-    } finally {
-      setLoading(false);
+  // Fetch students on mount
+  useEffect(() => {
+    if (selectedRole === 'student') {
+      setLoading(true);
+      fetch('/api/students')
+        .then(res => res.json())
+        .then(data => {
+          setStudents(data);
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
     }
-  };
+  }, [selectedRole]);
 
-  const handleClassSelect = (className: string) => {
-    setSelectedClass(className);
-    const classStudents = students.filter((s) => s.className === className);
-    setFilteredStudents(classStudents);
-    setStudentSearch('');
-  };
+  // Fetch teachers on mount
+  useEffect(() => {
+    if (selectedRole === 'teacher') {
+      setLoading(true);
+      fetch('/api/teachers')
+        .then(res => res.json())
+        .then(data => {
+          setTeachers(data);
+          setFilteredTeachers(data);
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+    }
+  }, [selectedRole]);
 
-  const handleStudentLogin = (student: any) => {
+  // Filter students by class
+  useEffect(() => {
+    if (selectedClass) {
+      const filtered = students.filter(s => s.className === selectedClass);
+      setFilteredStudents(filtered);
+    } else {
+      setFilteredStudents([]);
+    }
+    setSearchQuery('');
+  }, [selectedClass, students]);
+
+  // Filter students by search
+  useEffect(() => {
+    if (searchQuery) {
+      const filtered = filteredStudents.filter(s =>
+        s.schoolNumber.includes(searchQuery) ||
+        s.fullName.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+      setFilteredStudents(filtered);
+    }
+  }, [searchQuery]);
+
+  // Filter teachers by search
+  useEffect(() => {
+    if (teacherSearch) {
+      const filtered = teachers.filter(t =>
+        t.fullName.toLowerCase().includes(teacherSearch.toLowerCase())
+      );
+      setFilteredTeachers(filtered);
+    } else {
+      setFilteredTeachers(teachers);
+    }
+  }, [teacherSearch, teachers]);
+
+  const handleStudentLogin = (student: Student) => {
     onLoginSuccess({
       type: 'student',
-      id: student.id,
-      name: student.fullName,
       schoolNumber: student.schoolNumber,
+      name: student.fullName,
       className: student.className,
+      id: student.id,
     });
   };
 
-  const handleTeacherLogin = (teacher: any) => {
+  const handleTeacherLogin = (teacher: Teacher) => {
     onLoginSuccess({
       type: 'teacher',
-      id: teacher.id,
       name: teacher.fullName,
-      subject: teacher.subject,
+      id: teacher.id,
     });
   };
 
-  const handleParentLogin = async () => {
-    if (!childSchoolNumber || !childClassName) {
-      setError('İlkemli alanları doldurunuz');
+  const handleParentLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!parentName || !parentChildNo || !parentChildClass) {
+      setError('Lütfen tüm alanları doldurunuz');
       return;
     }
+
     onLoginSuccess({
       type: 'parent',
-      childSchoolNumber: parseInt(childSchoolNumber),
-      childClassName,
-      name: `Veli (Sn: ${childSchoolNumber})`,
+      name: parentName,
+      childSchoolNumber: parentChildNo,
+      childClassName: parentChildClass,
     });
   };
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-8 h-8 animate-spin text-indigo-400 mx-auto mb-4" />
+          <p className="text-slate-300">Kontrol ediliyor...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Role selection view
   if (!selectedRole) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-4">
-        <div className="w-full max-w-2xl">
-          <div className="mb-12 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
-              RİBA Sistemi
-            </h1>
-            <p className="text-slate-300 text-lg">
-              Rehberlik İhtiyacı Belirleme Anketi
-            </p>
-            <p className="text-slate-400 text-sm mt-2">
-              Bozyaka Şehit Fethi Bey Anadolu Lisesi
-            </p>
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex items-center justify-center p-4">
+        <div className="w-full max-w-4xl">
+          {/* Header */}
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">RİBA Sistemi</h1>
+            <p className="text-slate-300 text-lg">Rehberlik İhtiyacı Belirleme Anketi</p>
+            <p className="text-slate-400 mt-2">Bozyaka Şehit Fethi Bey Anadolu Lisesi</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Role Cards */}
+          <div className="grid md:grid-cols-3 gap-6">
             {/* Student Card */}
             <button
-              onClick={() => handleRoleSelect('student')}
-              className="group relative p-8 rounded-2xl bg-gradient-to-br from-white/5 to-white/0 border border-white/10 hover:border-indigo-500/50 backdrop-blur-md hover:from-indigo-500/10 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/20"
+              onClick={() => setSelectedRole('student')}
+              className="group relative backdrop-blur-md bg-white/5 border border-white/10 hover:border-indigo-500/50 rounded-2xl p-8 transition transform hover:scale-105 hover:shadow-2xl"
             >
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-500/0 to-indigo-500/0 group-hover:from-indigo-500/5 group-hover:to-indigo-500/5 transition-all duration-300"></div>
+              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/0 to-indigo-500/0 group-hover:from-indigo-500/10 group-hover:to-indigo-500/5 rounded-2xl transition" />
               <div className="relative">
-                <BookOpen className="w-12 h-12 text-indigo-400 mb-4 group-hover:scale-110 transition-transform duration-300" />
-                <h3 className="text-xl font-semibold text-white mb-2">Öğrenci</h3>
-                <p className="text-slate-400 text-sm mb-6">
-                  Anketinizi doldurmak için giriş yapın
-                </p>
-                <div className="flex items-center gap-2 text-indigo-400 group-hover:gap-3 transition-all duration-300">
-                  <span>Giriş Yap</span>
+                <div className="w-16 h-16 rounded-full bg-indigo-500/20 border border-indigo-500/50 flex items-center justify-center mx-auto mb-4">
+                  <BookOpen className="w-8 h-8 text-indigo-400" />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2">Öğrenci</h3>
+                <p className="text-slate-400 text-sm mb-4">Anketinizi doldurmak için giriş yapın</p>
+                <div className="flex items-center justify-center gap-2 text-indigo-400 group-hover:translate-x-1 transition">
+                  <span className="text-sm font-semibold">Giriş Yap</span>
                   <ChevronRight className="w-4 h-4" />
                 </div>
               </div>
@@ -122,18 +188,18 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
 
             {/* Parent Card */}
             <button
-              onClick={() => handleRoleSelect('parent')}
-              className="group relative p-8 rounded-2xl bg-gradient-to-br from-white/5 to-white/0 border border-white/10 hover:border-cyan-500/50 backdrop-blur-md hover:from-cyan-500/10 transition-all duration-300 hover:shadow-xl hover:shadow-cyan-500/20"
+              onClick={() => setSelectedRole('parent')}
+              className="group relative backdrop-blur-md bg-white/5 border border-white/10 hover:border-cyan-500/50 rounded-2xl p-8 transition transform hover:scale-105 hover:shadow-2xl"
             >
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-cyan-500/0 to-cyan-500/0 group-hover:from-cyan-500/5 group-hover:to-cyan-500/5 transition-all duration-300"></div>
+              <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/0 to-cyan-500/0 group-hover:from-cyan-500/10 group-hover:to-cyan-500/5 rounded-2xl transition" />
               <div className="relative">
-                <Users className="w-12 h-12 text-cyan-400 mb-4 group-hover:scale-110 transition-transform duration-300" />
-                <h3 className="text-xl font-semibold text-white mb-2">Veli</h3>
-                <p className="text-slate-400 text-sm mb-6">
-                  Anketinizi doldurmak için giriş yapın
-                </p>
-                <div className="flex items-center gap-2 text-cyan-400 group-hover:gap-3 transition-all duration-300">
-                  <span>Giriş Yap</span>
+                <div className="w-16 h-16 rounded-full bg-cyan-500/20 border border-cyan-500/50 flex items-center justify-center mx-auto mb-4">
+                  <Users className="w-8 h-8 text-cyan-400" />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2">Veli</h3>
+                <p className="text-slate-400 text-sm mb-4">Çocuğunuz hakkında anket doldurun</p>
+                <div className="flex items-center justify-center gap-2 text-cyan-400 group-hover:translate-x-1 transition">
+                  <span className="text-sm font-semibold">Giriş Yap</span>
                   <ChevronRight className="w-4 h-4" />
                 </div>
               </div>
@@ -141,18 +207,18 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
 
             {/* Teacher Card */}
             <button
-              onClick={() => handleRoleSelect('teacher')}
-              className="group relative p-8 rounded-2xl bg-gradient-to-br from-white/5 to-white/0 border border-white/10 hover:border-purple-500/50 backdrop-blur-md hover:from-purple-500/10 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/20"
+              onClick={() => setSelectedRole('teacher')}
+              className="group relative backdrop-blur-md bg-white/5 border border-white/10 hover:border-purple-500/50 rounded-2xl p-8 transition transform hover:scale-105 hover:shadow-2xl"
             >
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-purple-500/0 to-purple-500/0 group-hover:from-purple-500/5 group-hover:to-purple-500/5 transition-all duration-300"></div>
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 to-purple-500/0 group-hover:from-purple-500/10 group-hover:to-purple-500/5 rounded-2xl transition" />
               <div className="relative">
-                <User className="w-12 h-12 text-purple-400 mb-4 group-hover:scale-110 transition-transform duration-300" />
-                <h3 className="text-xl font-semibold text-white mb-2">Öğretmen</h3>
-                <p className="text-slate-400 text-sm mb-6">
-                  Anketinizi doldurmak için giriş yapın
-                </p>
-                <div className="flex items-center gap-2 text-purple-400 group-hover:gap-3 transition-all duration-300">
-                  <span>Giriş Yap</span>
+                <div className="w-16 h-16 rounded-full bg-purple-500/20 border border-purple-500/50 flex items-center justify-center mx-auto mb-4">
+                  <Lock className="w-8 h-8 text-purple-400" />
+                </div>
+                <h3 className="text-xl font-bold text-white mb-2">Öğretmen</h3>
+                <p className="text-slate-400 text-sm mb-4">Anketinizi doldurmak için giriş yapın</p>
+                <div className="flex items-center justify-center gap-2 text-purple-400 group-hover:translate-x-1 transition">
+                  <span className="text-sm font-semibold">Giriş Yap</span>
                   <ChevronRight className="w-4 h-4" />
                 </div>
               </div>
@@ -163,199 +229,194 @@ export function LoginForm({ onLoginSuccess }: LoginFormProps) {
     );
   }
 
-  // Student Login
+  // Student Login Form
   if (selectedRole === 'student') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-4">
-        <div className="w-full max-w-2xl">
-          <button
-            onClick={() => setSelectedRole(null)}
-            className="mb-6 text-slate-400 hover:text-white transition-colors flex items-center gap-2"
-          >
-            <ChevronRight className="w-4 h-4 rotate-180" />
-            Geri Dön
-          </button>
-
-          <div className="p-8 rounded-2xl bg-gradient-to-br from-white/5 to-white/0 border border-white/10 backdrop-blur-md">
-            <h2 className="text-2xl font-bold text-white mb-6">Sınıf Seçiniz</h2>
-
-            {!selectedClass ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {['9-A', '9-B', '9-C', '9-D', '9-E', '9-F', '9-G', '9-H', '10-A', '10-B', '10-C', '10-D', '10-E', '10-F', '10-G'].map(
-                  (className) => (
-                    <button
-                      key={className}
-                      onClick={() => handleClassSelect(className)}
-                      className="p-4 rounded-lg bg-gradient-to-br from-white/5 to-white/0 border border-white/10 hover:border-indigo-500/50 hover:bg-indigo-500/10 text-white font-semibold transition-all duration-300 hover:shadow-lg"
-                    >
-                      {className}
-                    </button>
-                  )
-                )}
-              </div>
-            ) : (
-              <>
-                <button
-                  onClick={() => {
-                    setSelectedClass('');
-                    setStudentSearch('');
-                  }}
-                  className="mb-6 text-slate-400 hover:text-white transition-colors flex items-center gap-2"
-                >
-                  <ChevronRight className="w-4 h-4 rotate-180" />
-                  Sınıf Seçişine Dön
-                </button>
-
-                <h3 className="text-lg font-semibold text-white mb-4">Sınıf: {selectedClass}</h3>
-                <input
-                  type="text"
-                  placeholder="Okul No veya Ad-Soyad ara..."
-                  value={studentSearch}
-                  onChange={(e) => setStudentSearch(e.target.value)}
-                  className="w-full mb-4 px-4 py-3 rounded-lg bg-slate-800/50 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500/50 transition-colors"
-                />
-
-                <div className="max-h-96 overflow-y-auto space-y-2">
-                  {filteredStudents
-                    .filter(
-                      (s) =>
-                        s.fullName.toLowerCase().includes(studentSearch.toLowerCase()) ||
-                        s.schoolNumber.toString().includes(studentSearch)
-                    )
-                    .map((student) => (
-                      <button
-                        key={student.id}
-                        onClick={() => handleStudentLogin(student)}
-                        className="w-full text-left p-4 rounded-lg bg-gradient-to-br from-white/5 to-white/0 border border-white/10 hover:border-indigo-500/50 hover:bg-indigo-500/10 text-white transition-all duration-300 hover:shadow-lg"
-                      >
-                        <div className="font-semibold">{student.fullName}</div>
-                        <div className="text-sm text-slate-400">Okul No: {student.schoolNumber}</div>
-                      </button>
-                    ))}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Teacher Login
-  if (selectedRole === 'teacher') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-4">
-        <div className="w-full max-w-2xl">
-          <button
-            onClick={() => setSelectedRole(null)}
-            className="mb-6 text-slate-400 hover:text-white transition-colors flex items-center gap-2"
-          >
-            <ChevronRight className="w-4 h-4 rotate-180" />
-            Geri Dön
-          </button>
-
-          <div className="p-8 rounded-2xl bg-gradient-to-br from-white/5 to-white/0 border border-white/10 backdrop-blur-md">
-            <h2 className="text-2xl font-bold text-white mb-6">Öğretmen Seçiniz</h2>
-
-            {error && (
-              <div className="mb-4 p-4 rounded-lg bg-red-500/10 border border-red-500/50 text-red-400 flex items-center gap-2">
-                <AlertCircle className="w-5 h-5" />
-                {error}
-              </div>
-            )}
-
-            <input
-              type="text"
-              placeholder="Ad-Soyadınız ara..."
-              value={teacherSearch}
-              onChange={(e) => setTeacherSearch(e.target.value)}
-              className="w-full mb-4 px-4 py-3 rounded-lg bg-slate-800/50 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/50 transition-colors"
-            />
-
-            <div className="max-h-96 overflow-y-auto space-y-2">
-              {teachers
-                .filter((t) => t.fullName.toLowerCase().includes(teacherSearch.toLowerCase()))
-                .map((teacher) => (
-                  <button
-                    key={teacher.id}
-                    onClick={() => handleTeacherLogin(teacher)}
-                    className="w-full text-left p-4 rounded-lg bg-gradient-to-br from-white/5 to-white/0 border border-white/10 hover:border-purple-500/50 hover:bg-purple-500/10 text-white transition-all duration-300 hover:shadow-lg"
-                  >
-                    <div className="font-semibold">{teacher.fullName}</div>
-                    <div className="text-sm text-slate-400">{teacher.subject} - {teacher.role}</div>
-                  </button>
-                ))}
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <div className="backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-8 shadow-2xl">
+            <div className="mb-8">
+              <button
+                onClick={() => setSelectedRole(null)}
+                className="text-slate-400 hover:text-white text-sm mb-4"
+              >
+                ← Geri Dön
+              </button>
+              <h2 className="text-2xl font-bold text-white mb-2">Öğrenci Giriş</h2>
+              <p className="text-slate-400">Sınıfınızı seçip listenizden giriş yapın</p>
             </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
-  // Parent Login
-  if (selectedRole === 'parent') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 p-4">
-        <div className="w-full max-w-2xl">
-          <button
-            onClick={() => setSelectedRole(null)}
-            className="mb-6 text-slate-400 hover:text-white transition-colors flex items-center gap-2"
-          >
-            <ChevronRight className="w-4 h-4 rotate-180" />
-            Geri Dön
-          </button>
-
-          <div className="p-8 rounded-2xl bg-gradient-to-br from-white/5 to-white/0 border border-white/10 backdrop-blur-md">
-            <h2 className="text-2xl font-bold text-white mb-6">Veli Girişi</h2>
-
-            {error && (
-              <div className="mb-4 p-4 rounded-lg bg-red-500/10 border border-red-500/50 text-red-400 flex items-center gap-2">
-                <AlertCircle className="w-5 h-5" />
-                {error}
-              </div>
-            )}
-
-            <div className="space-y-4 mb-6">
+            <div className="space-y-4">
+              {/* Class Selection */}
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Çocuğun Sınıfı
-                </label>
+                <label className="block text-sm font-medium text-slate-200 mb-2">Sınıfınız</label>
                 <select
-                  value={childClassName}
-                  onChange={(e) => setChildClassName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg bg-slate-800/50 border border-white/10 text-white focus:outline-none focus:border-cyan-500/50 transition-colors"
+                  value={selectedClass}
+                  onChange={(e) => setSelectedClass(e.target.value)}
+                  className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-indigo-500/50 transition"
                 >
-                  <option value="">Seçiniz...</option>
-                  {['9-A', '9-B', '9-C', '9-D', '9-E', '9-F', '9-G', '9-H', '10-A', '10-B', '10-C', '10-D', '10-E', '10-F', '10-G'].map(
-                    (c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    )
-                  )}
+                  <option value="">Sınıf Seçiniz</option>
+                  {CLASSES_LIST.map(cls => (
+                    <option key={cls} value={cls}>{cls}</option>
+                  ))}
                 </select>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Çocuğun Okul Numarası
-                </label>
-                <input
-                  type="number"
-                  value={childSchoolNumber}
-                  onChange={(e) => setChildSchoolNumber(e.target.value)}
-                  placeholder="Okul numarası girin"
-                  className="w-full px-4 py-3 rounded-lg bg-slate-800/50 border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500/50 transition-colors"
-                />
-              </div>
+              {/* Student Search */}
+              {selectedClass && (
+                <div>
+                  <label className="block text-sm font-medium text-slate-200 mb-2">Okul No / Ad-Soyad</label>
+                  <input
+                    type="text"
+                    placeholder="Arayın..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-400 focus:outline-none focus:border-indigo-500/50 transition mb-2"
+                  />
+
+                  {/* Student List */}
+                  <div className="max-h-64 overflow-y-auto space-y-2">
+                    {filteredStudents.length > 0 ? (
+                      filteredStudents.map(student => (
+                        <button
+                          key={student.id}
+                          onClick={() => handleStudentLogin(student)}
+                          className="w-full text-left px-4 py-3 rounded-lg bg-white/5 hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-500/50 text-white transition"
+                        >
+                          <div className="font-medium">{student.fullName}</div>
+                          <div className="text-xs text-slate-400">No: {student.schoolNumber}</div>
+                        </button>
+                      ))
+                    ) : selectedClass ? (
+                      <div className="text-center py-4 text-slate-400">Sonuç bulunamadı</div>
+                    ) : null}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Parent Login Form
+  if (selectedRole === 'parent') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <div className="backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-8 shadow-2xl">
+            <div className="mb-8">
+              <button
+                onClick={() => setSelectedRole(null)}
+                className="text-slate-400 hover:text-white text-sm mb-4"
+              >
+                ← Geri Dön
+              </button>
+              <h2 className="text-2xl font-bold text-white mb-2">Veli Giriş</h2>
+              <p className="text-slate-400">Çocuğunuzun bilgilerini girerek giriş yapın</p>
             </div>
 
-            <button
-              onClick={handleParentLogin}
-              className="w-full py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold hover:from-cyan-600 hover:to-blue-600 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/30"
-            >
-              Giriş Yap
-            </button>
+            {error && (
+              <div className="mb-4 p-4 rounded-lg bg-red-500/20 border border-red-500/50 flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+                <p className="text-red-200 text-sm">{error}</p>
+              </div>
+            )}
+
+            <form onSubmit={handleParentLogin} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-200 mb-2">Ad-Soyadınız</label>
+                <input
+                  type="text"
+                  value={parentName}
+                  onChange={(e) => setParentName(e.target.value)}
+                  placeholder="Ad Soyad"
+                  className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500/50 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-200 mb-2">Çocuğunuzun Okul Numarası</label>
+                <input
+                  type="text"
+                  value={parentChildNo}
+                  onChange={(e) => setParentChildNo(e.target.value)}
+                  placeholder="Okul No"
+                  className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500/50 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-200 mb-2">Çocuğunuzun Sınıfı</label>
+                <select
+                  value={parentChildClass}
+                  onChange={(e) => setParentChildClass(e.target.value)}
+                  className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-cyan-500/50 transition"
+                >
+                  <option value="">Sınıf Seçiniz</option>
+                  {CLASSES_LIST.map(cls => (
+                    <option key={cls} value={cls}>{cls}</option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-lg bg-gradient-to-r from-cyan-500 to-cyan-600 text-white font-semibold hover:from-cyan-600 hover:to-cyan-700 transition"
+              >
+                Giriş Yap
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Teacher Login Form
+  if (selectedRole === 'teacher') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950 flex items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <div className="backdrop-blur-md bg-white/5 border border-white/10 rounded-2xl p-8 shadow-2xl">
+            <div className="mb-8">
+              <button
+                onClick={() => setSelectedRole(null)}
+                className="text-slate-400 hover:text-white text-sm mb-4"
+              >
+                ← Geri Dön
+              </button>
+              <h2 className="text-2xl font-bold text-white mb-2">Öğretmen Giriş</h2>
+              <p className="text-slate-400">Ad-soyadınızla giriş yapın</p>
+            </div>
+
+            <div>
+              <input
+                type="text"
+                placeholder="Arayın..."
+                value={teacherSearch}
+                onChange={(e) => setTeacherSearch(e.target.value)}
+                className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder-slate-400 focus:outline-none focus:border-purple-500/50 transition mb-4"
+              />
+
+              {/* Teacher List */}
+              <div className="max-h-96 overflow-y-auto space-y-2">
+                {filteredTeachers.length > 0 ? (
+                  filteredTeachers.map(teacher => (
+                    <button
+                      key={teacher.id}
+                      onClick={() => handleTeacherLogin(teacher)}
+                      className="w-full text-left px-4 py-3 rounded-lg bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-500/50 text-white transition"
+                    >
+                      <div className="font-medium">{teacher.fullName}</div>
+                    </button>
+                  ))
+                ) : (
+                  <div className="text-center py-4 text-slate-400">Sonuç bulunamadı</div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { LoginForm } from '@/components/riba/login-form';
+import LoginForm from '@/components/riba/login-form';
 import { AnketForm } from '@/components/riba/anket-form';
 import { Dashboard } from '@/components/riba/dashboard';
 

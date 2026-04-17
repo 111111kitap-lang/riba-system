@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { LogOut, Download, BarChart3, Loader2 } from 'lucide-react';
+import { LogOut, Download, BarChart3, Loader2, Copy, Check, Share2 } from 'lucide-react';
 import { CLASSES_LIST } from '@/lib/utils';
 import { AspStats } from '@/lib/asp-calculations';
 
@@ -15,6 +15,15 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [copiedLink, setCopiedLink] = useState<string | null>(null);
+  const [siteUrl, setSiteUrl] = useState('');
+
+  // Get site URL
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setSiteUrl(window.location.origin);
+    }
+  }, []);
 
   // Fetch ASP statistics
   const fetchStats = async (filter: string) => {
@@ -71,6 +80,37 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
     }
   };
 
+  // Copy link to clipboard
+  const copyLink = (link: string) => {
+    navigator.clipboard.writeText(link);
+    setCopiedLink(link);
+    setTimeout(() => setCopiedLink(null), 2000);
+  };
+
+  const formLinks = [
+    {
+      title: 'Öğrenci Formu',
+      description: 'Öğrencilere bu linki gönderin',
+      link: `${siteUrl}/form/ogrenci`,
+      color: 'indigo',
+      icon: '📚',
+    },
+    {
+      title: 'Veli Formu',
+      description: 'Velilere bu linki gönderin',
+      link: `${siteUrl}/form/veli`,
+      color: 'cyan',
+      icon: '👨‍👩‍👧',
+    },
+    {
+      title: 'Öğretmen Formu',
+      description: 'Öğretmenlere bu linki gönderin',
+      link: `${siteUrl}/form/ogretmen`,
+      color: 'purple',
+      icon: '👨‍🏫',
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-950">
       {/* Header */}
@@ -95,7 +135,61 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Controls */}
+        {/* Form Links Section */}
+        <div className="mb-12">
+          <div className="flex items-center gap-3 mb-6">
+            <Share2 className="w-6 h-6 text-green-400" />
+            <h2 className="text-2xl font-bold text-white">Form Linklerini Paylaş</h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {formLinks.map((form, idx) => {
+              const colorClass = form.color;
+              const borderColor = colorClass === 'indigo' ? 'border-indigo-500/50' : colorClass === 'cyan' ? 'border-cyan-500/50' : 'border-purple-500/50';
+              const bgHover = colorClass === 'indigo' ? 'hover:bg-indigo-500/10' : colorClass === 'cyan' ? 'hover:bg-cyan-500/10' : 'hover:bg-purple-500/10';
+              const textColor = colorClass === 'indigo' ? 'text-indigo-400' : colorClass === 'cyan' ? 'text-cyan-400' : 'text-purple-400';
+
+              return (
+                <div
+                  key={idx}
+                  className={`backdrop-blur-md bg-white/5 border ${borderColor} rounded-xl p-6 hover:shadow-xl transition`}
+                >
+                  <div className="text-4xl mb-4">{form.icon}</div>
+                  <h3 className="text-lg font-bold text-white mb-2">{form.title}</h3>
+                  <p className="text-sm text-slate-400 mb-4">{form.description}</p>
+
+                  {/* Link Display */}
+                  <div className={`bg-white/5 border border-white/10 rounded-lg p-3 mb-4 break-all`}>
+                    <p className="text-xs text-slate-300">{form.link}</p>
+                  </div>
+
+                  {/* Copy Button */}
+                  <button
+                    onClick={() => copyLink(form.link)}
+                    className={`w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg ${bgHover} border ${borderColor} ${textColor} font-semibold transition`}
+                  >
+                    {copiedLink === form.link ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        Kopyalandı!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        Linki Kopyala
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Divider */}
+        <div className="border-t border-white/10 mb-12" />
+
+        {/* Analytics Section */}
         <div className="mb-8 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <div className="w-full sm:w-auto">
             <label className="block text-sm font-medium text-slate-200 mb-2">Sınıf Seçimi</label>
@@ -142,7 +236,7 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
           <div className="flex items-center justify-center py-12">
             <div className="text-center">
               <Loader2 className="w-8 h-8 animate-spin text-indigo-400 mx-auto mb-4" />
-              <p className="text-slate-300">Veriler yüklenıyor...</p>
+              <p className="text-slate-300">Veriler yükleniyor...</p>
             </div>
           </div>
         )}
