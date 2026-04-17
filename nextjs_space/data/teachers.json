@@ -1,0 +1,332 @@
+[
+  {
+    "fullName": "TAMER KESKİNER",
+    "role": "Müdür",
+    "subject": "Fizik"
+  },
+  {
+    "fullName": "BELGİN AYÖZEN",
+    "role": "Müdür Yardımcısı",
+    "subject": "Görsel Sanatlar"
+  },
+  {
+    "fullName": "MEVLÜT İNKAYA",
+    "role": "Müdür Yardımcısı",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "SÜLEYMAN TÜRKMEN",
+    "role": "Müdür Yardımcısı",
+    "subject": "Din Kültürü ve Ahlâk Bilgisi"
+  },
+  {
+    "fullName": "ABDULLAH AKSOY",
+    "role": "Öğretmen",
+    "subject": "Coğrafya"
+  },
+  {
+    "fullName": "ALKIN ÖRÜCÜ",
+    "role": "Öğretmen",
+    "subject": "Beden Eğitimi"
+  },
+  {
+    "fullName": "ANIL KIRBAÇ",
+    "role": "Öğretmen",
+    "subject": "Görsel Sanatlar"
+  },
+  {
+    "fullName": "AYLA DENİZKAYA",
+    "role": "Öğretmen",
+    "subject": "Muhasebe ve Finansman"
+  },
+  {
+    "fullName": "AYŞE MİNE ŞAHİN",
+    "role": "Öğretmen",
+    "subject": "Biyoloji"
+  },
+  {
+    "fullName": "BELKIZ ÖZMEN",
+    "role": "Öğretmen",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "BİRSEN ÖKCÜN",
+    "role": "Öğretmen",
+    "subject": "Matematik"
+  },
+  {
+    "fullName": "BORA CAN",
+    "role": "Öğretmen",
+    "subject": "Müzik"
+  },
+  {
+    "fullName": "BURCU BİLGİN CEYLAN",
+    "role": "Öğretmen",
+    "subject": "İngilizce"
+  },
+  {
+    "fullName": "BURCU MİNA AKBULUT",
+    "role": "Öğretmen",
+    "subject": "Felsefe"
+  },
+  {
+    "fullName": "BURÇİN GEZGİN",
+    "role": "Öğretmen",
+    "subject": "Fizik"
+  },
+  {
+    "fullName": "BÜNYAMİN ÇİÇEK",
+    "role": "Öğretmen",
+    "subject": "Felsefe"
+  },
+  {
+    "fullName": "CELAL PAÇAL",
+    "role": "Öğretmen",
+    "subject": "Rehberlik"
+  },
+  {
+    "fullName": "CENK KURT",
+    "role": "Öğretmen",
+    "subject": "Rehberlik"
+  },
+  {
+    "fullName": "CEVAT CEYLAN",
+    "role": "Öğretmen",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "DENİZ BAŞAK KOPAC",
+    "role": "Öğretmen",
+    "subject": "Biyoloji"
+  },
+  {
+    "fullName": "DEVRİM BUKSUR",
+    "role": "Öğretmen",
+    "subject": "Müzik"
+  },
+  {
+    "fullName": "DİLEK AYTEN",
+    "role": "Öğretmen",
+    "subject": "Fizik"
+  },
+  {
+    "fullName": "DUYGU İLHAN",
+    "role": "Öğretmen",
+    "subject": "İngilizce"
+  },
+  {
+    "fullName": "EBRU ERTAŞTAN",
+    "role": "Öğretmen",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "FADİME TÜRKAN BAŞKAYA",
+    "role": "Öğretmen",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "FATMA BİBER",
+    "role": "Öğretmen",
+    "subject": "Tarih"
+  },
+  {
+    "fullName": "FERDA TURŞUCU",
+    "role": "Öğretmen",
+    "subject": "Beden Eğitimi"
+  },
+  {
+    "fullName": "GÜREL ERTUĞRUL",
+    "role": "Öğretmen",
+    "subject": "Matematik"
+  },
+  {
+    "fullName": "HANDE AKDAĞ",
+    "role": "Öğretmen",
+    "subject": "Kimya / Kimya Teknolojisi"
+  },
+  {
+    "fullName": "HATİCE FUNDA KARADAŞ",
+    "role": "Öğretmen",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "HATİCE İNCE DELİBAŞ",
+    "role": "Öğretmen",
+    "subject": "Matematik"
+  },
+  {
+    "fullName": "İBRAHİM YAŞAR",
+    "role": "Öğretmen",
+    "subject": "Bilgisayar ve Öğretim Teknolojileri"
+  },
+  {
+    "fullName": "İLKNUR KURT",
+    "role": "Öğretmen",
+    "subject": "Matematik"
+  },
+  {
+    "fullName": "İPEK KANAT",
+    "role": "Öğretmen",
+    "subject": "Coğrafya"
+  },
+  {
+    "fullName": "KENAN TANHAN",
+    "role": "Öğretmen",
+    "subject": "Felsefe"
+  },
+  {
+    "fullName": "KERİMAN BÖLÜÇ",
+    "role": "Öğretmen",
+    "subject": "Almanca"
+  },
+  {
+    "fullName": "LEYLA ŞEN YETİŞ",
+    "role": "Öğretmen",
+    "subject": "Tarih"
+  },
+  {
+    "fullName": "LEYLİM GİZER",
+    "role": "Öğretmen",
+    "subject": "Tarih"
+  },
+  {
+    "fullName": "MEHMET ALİ ALTUN",
+    "role": "Öğretmen",
+    "subject": "Tarih"
+  },
+  {
+    "fullName": "MERVE YALÇINKAYA DOYGUN",
+    "role": "Öğretmen",
+    "subject": "Matematik"
+  },
+  {
+    "fullName": "MUSTAFA ÇÜMEN",
+    "role": "Öğretmen",
+    "subject": "Coğrafya"
+  },
+  {
+    "fullName": "MUSTAFA OZAN ISLIKÇI",
+    "role": "Öğretmen",
+    "subject": "İngilizce"
+  },
+  {
+    "fullName": "MÜGE AY",
+    "role": "Öğretmen",
+    "subject": "İngilizce"
+  },
+  {
+    "fullName": "NAZLI SALKIMTAŞ",
+    "role": "Öğretmen",
+    "subject": "İngilizce"
+  },
+  {
+    "fullName": "NİHAN ÖZYAVUZ",
+    "role": "Öğretmen",
+    "subject": "İngilizce"
+  },
+  {
+    "fullName": "NURAY AKTAŞ",
+    "role": "Öğretmen",
+    "subject": "İngilizce"
+  },
+  {
+    "fullName": "NURGÜL BARDAKCI",
+    "role": "Öğretmen",
+    "subject": "Kimya / Kimya Teknolojisi"
+  },
+  {
+    "fullName": "ÖZLEM ACAR",
+    "role": "Öğretmen",
+    "subject": "Almanca"
+  },
+  {
+    "fullName": "ÖZLEM ÇELİK GÜVERCİN",
+    "role": "Öğretmen",
+    "subject": "Matematik"
+  },
+  {
+    "fullName": "RAHİME ÇETİN",
+    "role": "Öğretmen",
+    "subject": "Matematik"
+  },
+  {
+    "fullName": "SEDEF YAĞCI ÜNAL",
+    "role": "Öğretmen",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "SELİN KÜÇÜKÇAKIR",
+    "role": "Öğretmen",
+    "subject": "Biyoloji"
+  },
+  {
+    "fullName": "SELMA AKSU",
+    "role": "Öğretmen",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "SERAP ÜLGER",
+    "role": "Öğretmen",
+    "subject": "Görsel Sanatlar"
+  },
+  {
+    "fullName": "SERBAR SEVGİ ÖZCAN",
+    "role": "Öğretmen",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "SEVGİ DOĞAN",
+    "role": "Öğretmen",
+    "subject": "Din Kültürü ve Ahlâk Bilgisi"
+  },
+  {
+    "fullName": "SEVİM ÖNGEN",
+    "role": "Öğretmen",
+    "subject": "Matematik"
+  },
+  {
+    "fullName": "SİMGE KARACA",
+    "role": "Öğretmen",
+    "subject": "Müzik"
+  },
+  {
+    "fullName": "ŞAHGÜL ÖZDEMİR TAŞCI",
+    "role": "Öğretmen",
+    "subject": "Görsel Sanatlar"
+  },
+  {
+    "fullName": "ŞİRİN ÇAKIN ÖZMEN",
+    "role": "Öğretmen",
+    "subject": "Türk Dili ve Edebiyatı"
+  },
+  {
+    "fullName": "TAMER SAKLAYICI",
+    "role": "Öğretmen",
+    "subject": "Almanca"
+  },
+  {
+    "fullName": "VEDAT DURNA",
+    "role": "Öğretmen",
+    "subject": "Matematik"
+  },
+  {
+    "fullName": "ZELİHA BALCI",
+    "role": "Öğretmen",
+    "subject": "Biyoloji"
+  },
+  {
+    "fullName": "ZELİHAN ÇAKIR",
+    "role": "Öğretmen",
+    "subject": "Fizik"
+  },
+  {
+    "fullName": "ZERRİN ALKAN",
+    "role": "Öğretmen",
+    "subject": "Kimya / Kimya Teknolojisi"
+  },
+  {
+    "fullName": "ZEYNEP SEVGİ ÇOBAN",
+    "role": "Öğretmen",
+    "subject": "Beden Eğitimi"
+  }
+]
